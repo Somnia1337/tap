@@ -21,6 +21,8 @@ pub struct Playlist {
     pub audio_files: Vec<AudioFile>,
     pub index: usize,
     pub xy_size: XY<usize>,
+    shuffled_index: Option<Vec<usize>>,
+    nth_shuffled_request: Option<usize>,
 }
 
 impl Playlist {
@@ -35,6 +37,8 @@ impl Playlist {
             audio_files,
             xy_size,
             index: 0,
+            shuffled_index: None,
+            nth_shuffled_request: None,
         }
     }
 
@@ -146,6 +150,47 @@ impl Playlist {
                     .filter(|next| *next != current)
             })
             .unwrap_or(current)
+    }
+
+    pub fn set_shuffle_index(&mut self) {
+        if self.nth_shuffled_request.is_none() {
+            self.shuffle_indices();
+            self.nth_shuffled_request = Some(0);
+        } else {
+            let nth = self.nth_shuffled_request.unwrap() + 1;
+            self.nth_shuffled_request = if nth == self.audio_files.len() {
+                self.shuffle_indices();
+                Some(0)
+            } else {
+                Some(nth)
+            };
+        }
+
+        self.index = self.shuffled_index.as_ref().unwrap()[self.nth_shuffled_request.unwrap()];
+    }
+
+    pub fn shuffle_indices(&mut self) {
+        let len = self.audio_files.len();
+        let previous_shuffled_index = self.shuffled_index.clone();
+        let mut rng = rand::thread_rng();
+        let mut shuffled_index = (0..len).collect::<Vec<usize>>();
+
+        loop {
+            shuffled_index.shuffle(&mut rng);
+            if previous_shuffled_index.is_none()
+                || len == 1
+                || previous_shuffled_index.as_ref().unwrap()[len - 1] != shuffled_index[0]
+            {
+                break;
+            }
+        }
+
+        self.shuffled_index = Some(shuffled_index);
+    }
+
+    pub fn deshuffle(&mut self) {
+        self.shuffled_index = None;
+        self.nth_shuffled_request = None;
     }
 
     pub fn get_next_track(&self) -> Option<AudioFile> {

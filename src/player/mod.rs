@@ -210,6 +210,10 @@ impl Player {
         while self.is_shuffled && self.sink.len() > 1 {
             self.sink.pop();
         }
+
+        if !self.is_shuffled {
+            self.current.deshuffle();
+        }
     }
 
     // Seeks the playback to the provided seek_time, in seconds.

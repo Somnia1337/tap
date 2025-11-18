@@ -299,7 +299,11 @@ impl FinderView {
         EventResult::with_cb(move |siv| {
             siv.call_on_name(crate::player::ID, |player_view: &mut PlayerView| {
                 if player_view.current_dir().path != next.fdir.path {
-                    player_view.update_playlist(next.clone(), true);
+                    let mut next = next.clone();
+                    if player_view.player_is_shuffled() {
+                        next.set_shuffle_index();
+                    }
+                    player_view.update_playlist(next, true);
                 }
             })
             .map(|_| _ = Self::remove_finder_view(siv))

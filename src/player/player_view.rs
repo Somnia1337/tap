@@ -189,7 +189,7 @@ impl PlayerView {
     // Selects a random track from the current playlist.
     fn shuffled_track(&mut self) {
         let mut current = self.player.current.clone();
-        current.set_random_index();
+        current.set_shuffle_index();
         self.update_playlist(current, false);
     }
 
@@ -219,7 +219,10 @@ impl PlayerView {
 
         siv.call_on_name(super::ID, |player_view: &mut PlayerView| {
             let current = player_view.player.current.clone();
-            let next = Playlist::randomized(current, &dirs);
+            let mut next = Playlist::randomized(current, &dirs);
+            if player_view.player_is_shuffled() {
+                next.set_shuffle_index();
+            }
             player_view.update_playlist(next, false);
         })
         .unwrap_or_else(|| {
@@ -439,6 +442,10 @@ impl PlayerView {
             header.append_styled(self.album_and_year(&f), album_style);
             self.lines.push(header);
         }
+    }
+
+    pub fn player_is_shuffled(&self) -> bool {
+        self.player.is_shuffled
     }
 }
 
