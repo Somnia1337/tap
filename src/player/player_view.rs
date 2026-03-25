@@ -89,9 +89,9 @@ impl PlayerView {
         let is_stopped = self.player.is_stopped();
 
         let volume = if self.player.is_muted {
-            0.0
+            0
         } else {
-            (self.player.volume as f32) / 100.0
+            self.player.volume
         };
 
         self.player.previous = Some(self.player.current.clone());

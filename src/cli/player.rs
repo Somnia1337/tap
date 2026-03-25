@@ -23,17 +23,18 @@ pub struct CliPlayer {
 
 impl CliPlayer {
     // Runs an audio player in the command line without the TUI.
-    pub fn try_run(search_root: &PathBuf) -> Result<(), TapError> {
+    pub fn try_run(search_root: &PathBuf, volume: u8) -> Result<(), TapError> {
         use crate::finder::Library;
 
         let playlist = Library::first(search_root).first_playlist()?;
-        let mut cli_player = CliPlayer::try_new(playlist)?;
+        let mut cli_player = CliPlayer::try_new(playlist, volume)?;
         cli_player.start()
     }
 
-    fn try_new(playlist: Playlist) -> Result<Self, TapError> {
-        let player = Player::try_new(playlist)?;
+    fn try_new(playlist: Playlist, volume: u8) -> Result<Self, TapError> {
+        let mut player = Player::try_new(playlist)?;
 
+        player.set_volume(volume);
         player
             .current
             .audio_files
@@ -96,12 +97,13 @@ impl CliPlayer {
         let tap_prefix = "[tap player]:".green().bold();
 
         let player_info = format!(
-            "{} '{}' by '{}' ({}/{}) ",
+            "{} '{}' by '{}' ({}/{}) vol={}%",
             tap_prefix,
             file.title,
             file.artist,
             self.player.current.index + 1,
-            self.player.current.audio_files.len()
+            self.player.current.audio_files.len(),
+            self.player.volume,
         );
 
         print!("\r\x1b[2K{}", player_info); // \x1b[2K clears the entire line

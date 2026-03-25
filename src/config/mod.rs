@@ -26,6 +26,7 @@ pub struct Config {
     pub print_default_path: bool,
     pub sequential: bool,
     pub use_cli_player: bool,
+    pub volume: u8,
     pub theme: Theme,
     term_bg: bool,
     term_color: bool,
@@ -44,6 +45,7 @@ impl Config {
             return Ok(config);
         }
 
+        config.volume = args.volume.unwrap_or(100);
         config.parse_path(&file_config, &args)?;
         config.merge_flags(&file_config, &args);
         config.parse_colors(file_config, args)?;

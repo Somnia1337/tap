@@ -153,8 +153,9 @@ impl Player {
         }
     }
 
-    pub fn set_volume(&mut self, value: f32) {
-        self.sink.set_volume(value);
+    pub fn set_volume(&mut self, value: u8) {
+        self.volume = value.clamp(0, 120);
+        self.sink.set_volume(self.volume as f32 / 100.0);
     }
 
     // Increases volume by 10%, to maximum of 120%.
@@ -162,7 +163,7 @@ impl Player {
         if self.volume < 120 {
             self.volume += 10;
             if !self.is_muted {
-                self.sink.set_volume(self.volume as f32 / 100.0);
+                self.set_volume(self.volume);
             }
         }
     }
@@ -172,7 +173,7 @@ impl Player {
         if self.volume > 0 {
             self.volume -= 10;
             if !self.is_muted {
-                self.sink.set_volume(self.volume as f32 / 100.0);
+                self.set_volume(self.volume);
             }
         }
     }

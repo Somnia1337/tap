@@ -1,7 +1,7 @@
 [package]
 name = "tap"
-version = "0.5.3"
-authors = ["Tim Dubbins <timdubbins@gmail.com>"]
+version = "0.6.0"
+authors = ["Tim Dubbins <timdubbins@gmail.com>", "Somnia1337 <somnia1337x@gmail.com>"]
 description = "An audio player for the terminal with fuzzy-finder"
 documentation = "https://github.com/timdubbins/tap"
 homepage = "https://github.com/timdubbins/tap"

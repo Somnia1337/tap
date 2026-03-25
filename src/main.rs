@@ -56,7 +56,7 @@ fn set_up_run() -> Result<(), TapError> {
     }
 
     if config.use_cli_player {
-        return CliPlayer::try_run(&config.search_root);
+        return CliPlayer::try_run(&config.search_root, config.volume);
     }
 
     let mut siv = cursive::crossterm();

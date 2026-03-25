@@ -54,6 +54,10 @@ pub struct Args {
     #[arg(long = "cli")]
     pub use_cli_player: bool,
 
+    /// Set the volume for cli player
+    #[arg(long = "vol")]
+    pub volume: Option<u8>,
+
     /// Print the current version
     #[arg(short = 'v', long = "version")]
     pub check_version: bool,
@@ -82,6 +86,10 @@ impl Args {
 
         if self.use_cli_player && self.print_default_path {
             bail!("'--cli' cannot be used with '--print'")
+        }
+
+        if !self.use_cli_player && self.volume.is_some() {
+            bail!("'--vol' must be used with '--cli'")
         }
 
         if self.use_cli_player && self.set_default_path {
